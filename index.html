@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>మన్నా చర్చ్ ఏలూరు — ఈవెంట్ సామాన్ల లెక్క</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: .82rem; color: #cbd5e1; }
+
+    .event-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .event-meta input {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: .9rem;
+    }
+    .event-meta input::placeholder { color: #cbd5e1; }
+
+    main {
+      max-width: 1080px;
+      margin: 16px auto 48px;
+      padding: 0 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .stat .label { font-size: .78rem; color: var(--muted); }
+    .stat .val { font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .stat.bad .val { color: var(--bad); }
+    .stat.ok .val { color: var(--ok); }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 600;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+    }
+    button.btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    button.btn.danger { background: var(--bad-soft); color: var(--bad); border-color: #fecaca; }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section h2 { margin: 0; font-size: 1.02rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 8px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: .92rem;
+    }
+    th {
+      background: #f8fafc;
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .num-input {
+      width: 82px;
+      padding: 7px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .num-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .counter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.bad { background: var(--bad-soft); color: var(--bad); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+    .badge.muted { background: #f3f4f6; color: var(--muted); }
+
+    .add-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .add-row input, .add-row select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: .9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: .9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      header, .toolbar, .add-row, .no-print { display: none !important; }
+      body { background: #fff; }
+      .section { border: 1px solid #000; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>మన్నా చర్చ్ — ఏలూరు | ఈవెంట్ సామాన్ల లెక్క</h1>
+        <p>గ్రౌండ్ మీటింగ్స్: సౌండ్, LED &amp; లైట్లు, వంట సామానం (తీసుకెళ్లినవి vs తిరిగి వచ్చినవి)</p>
+      </div>
+      <div class="event-meta">
+        <input id="eventName" type="text" placeholder="ఈవెంట్ పేరు (ఉదా: గ్రౌండ్ క్రూసేడ్)" />
+        <input id="eventDate" type="date" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary-grid">
+      <div class="stat">
+        <div class="label">మొత్తం తీసుకెళ్లినవి</div>
+        <div class="val" id="sumSent">0</div>
+      </div>
+      <div class="stat ok">
+        <div class="label">తిరిగి వచ్చినవి</div>
+        <div class="val" id="sumReturned">0</div>
+      </div>
+      <div class="stat bad">
+        <div class="label">మిస్సింగ్ / తక్కువ</div>
+        <div class="val" id="sumMissing">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">ఎక్కువ వచ్చినవి</div>
+        <div class="val" id="sumExtra">0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="all">అన్నీ</button>
+        <button class="tab" data-cat="kitchen">వంట సామానం (11)</button>
+        <button class="tab" data-cat="sound">సౌండ్ సామానం</button>
+        <button class="tab" data-cat="led">LED &amp; లైట్లు</button>
+        <button class="tab" data-cat="other">ఇతర సామానం</button>
+      </div>
+      <div class="actions">
+        <button class="btn ok" id="markAllReturnedBtn">అన్నీ తిరిగి వచ్చాయి</button>
+        <button class="btn primary" id="copyWhatsappBtn">WhatsApp రిపోర్ట్ కాపీ</button>
+        <button class="btn" onclick="window.print()">ప్రింట్ / PDF</button>
+        <button class="btn danger" id="resetBtn">రీసెట్</button>
+      </div>
+    </div>
+
+    <div id="sectionsContainer"></div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>కొత్త ఐటమ్ యాడ్ చేయండి</h2>
+      </div>
+      <div class="add-row">
+        <select id="newCat">
+          <option value="kitchen">వంట సామానం</option>
+          <option value="sound">సౌండ్ సామానం</option>
+          <option value="led">LED &amp; లైట్లు</option>
+          <option value="other">ఇతర సామానం</option>
+        </select>
+        <input id="newName" type="text" placeholder="ఐటమ్ పేరు (తెలుగులో)" />
+        <input id="newSent" type="number" min="0" value="0" style="width:90px" placeholder="సంఖ్య" />
+        <button class="btn primary" id="addItemBtn">+ యాడ్</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "manna_church_eluru_inventory_v1";
+
+    const CATEGORIES = {
+      kitchen: "వంట సామానం (డైరెక్ట్ నంబర్ ఎంట్రీ)",
+      sound: "సౌండ్ సామానం",
+      led: "LED & లైట్లు",
+      other: "ఇతర సామానం"
+    };
+
+    const DEFAULT_ITEMS = [
+      // Exact 11 kitchen items requested by user
+      { id: "k1", cat: "kitchen", name: "దబరా గిన్నెలు", sent: 0, returned: 0, note: "" },
+      { id: "k2", cat: "kitchen", name: "బేసిన్లు", sent: 0, returned: 0, note: "" },
+      { id: "k3", cat: "kitchen", name: "సాంబార్ డోంకాలు", sent: 0, returned: 0, note: "" },
+      { id: "k4", cat: "kitchen", name: "కూర గరిటెలు", sent: 0, returned: 0, note: "" },
+      { id: "k5", cat: "kitchen", name: "అన్నం గరిటెలు", sent: 0, returned: 0, note: "" },
+      { id: "k6", cat: "kitchen", name: "గ్యాస్ పొయ్యిలు", sent: 0, returned: 0, note: "" },
+      { id: "k7", cat: "kitchen", name: "రింగ్ పొయ్యిలు", sent: 0, returned: 0, note: "" },
+      { id: "k8", cat: "kitchen", name: "గ్రైండర్లు", sent: 0, returned: 0, note: "" },
+      { id: "k9", cat: "kitchen", name: "దబరా మూతలు", sent: 0, returned: 0, note: "" },
+      { id: "k10", cat: "kitchen", name: "గుంట గరిటెలు", sent: 0, returned: 0, note: "" },
+      { id: "k11", cat: "kitchen", name: "కుర్పీలు", sent: 0, returned: 0, note: "" },
+
+      // Sound
+      { id: "s1", cat: "sound", name: "టాప్ స్పీకర్లు", sent: 0, returned: 0, note: "" },
+      { id: "s2", cat: "sound", name: "బేస్ బిన్లు", sent: 0, returned: 0, note: "" },
+      { id: "s3", cat: "sound", name: "ఆడియో మిక్సర్", sent: 0, returned: 0, note: "" },
+      { id: "s4", cat: "sound", name: "కార్డ్‌లెస్ మైకులు", sent: 0, returned: 0, note: "" },
+      { id: "s5", cat: "sound", name: "వైర్ మైకులు", sent: 0, returned: 0, note: "" },
+      { id: "s6", cat: "sound", name: "స్పీకర్ కేబుల్స్ / స్టాండ్స్", sent: 0, returned: 0, note: "" },
+
+      // LED & Lights
+      { id: "l1", cat: "led", name: "LED స్క్రీన్ ప్యానెల్స్", sent: 0, returned: 0, note: "" },
+      { id: "l2", cat: "led", name: "LED కంట్రోలర్ / ప్రాసెసర్", sent: 0, returned: 0, note: "" },
+      { id: "l3", cat: "led", name: "పార్ లైట్లు / ఫ్లడ్ లైట్లు", sent: 0, returned: 0, note: "" },
+      { id: "l4", cat: "led", name: "పవర్ డిస్ట్రిబ్యూషన్ బోర్డులు", sent: 0, returned: 0, note: "" },
+
+      // Other
+      { id: "o1", cat: "other", name: "జనరేటర్ / కేబుల్ రోల్స్", sent: 0, returned: 0, note: "" },
+      { id: "o2", cat: "other", name: "టార్పాలిన్ / షామియానా", sent: 0, returned: 0, note: "" }
+    ];
+
+    let state = loadState();
+    let activeCat = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            eventName: "గ్రౌండ్ మీటింగ్",
+            eventDate: new Date().toISOString().slice(0, 10),
+            items: structuredClone(DEFAULT_ITEMS)
+          };
+        }
+        return JSON.parse(raw);
+      } catch {
+        return {
+          eventName: "గ్రౌండ్ మీటింగ్",
+          eventDate: new Date().toISOString().slice(0, 10),
+          items: structuredClone(DEFAULT_ITEMS)
+        };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function statusBadge(sent, returned) {
+      if (sent === 0 && returned === 0) return `<span class="badge muted">ఖాళీ</span>`;
+      if (returned === sent) return `<span class="badge ok">పూర్తిగా వచ్చాయి</span>`;
+      if (returned < sent) return `<span class="badge bad">మిస్సింగ్: ${sent - returned}</span>`;
+      return `<span class="badge warn">ఎక్కువ: +${returned - sent}</span>`;
+    }
+
+    function render() {
+      document.getElementById("eventName").value = state.eventName || "";
+      document.getElementById("eventDate").value = state.eventDate || "";
+
+      const cats = activeCat === "all"
+        ? ["kitchen", "sound", "led", "other"]
+        : [activeCat];
+
+      const container = document.getElementById("sectionsContainer");
+      container.innerHTML = "";
+
+      cats.forEach((cat) => {
+        const list = state.items.filter((i) => i.cat === cat);
+        const sec = document.createElement("div");
+        sec.className = "section";
+
+        const isKitchen = cat === "kitchen";
+
+        sec.innerHTML = `
+          <div class="section-head">
+            <h2>${CATEGORIES[cat]}</h2>
+            <span class="badge muted">${list.length} ఐటమ్స్</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:46px">#</th>
+                  <th>ఐటమ్ పేరు</th>
+                  <th>తీసుకెళ్లినవి</th>
+                  <th>తిరిగి వచ్చినవి</th>
+                  <th>స్టేటస్</th>
+                  <th>నోట్ (ఆప్షనల్)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((item, idx) => {
+                  const sentCtrl = isKitchen
+                    ? `<input class="num-input" type="number" min="0" value="${item.sent}" data-id="${item.id}" data-field="sent" />`
+                    : `<div class="counter-box">
+                         <button class="step-btn" data-step="-1" data-id="${item.id}" data-field="sent">-</button>
+                         <input class="num-input" type="number" min="0" value="${item.sent}" data-id="${item.id}" data-field="sent" />
+                         <button class="step-btn" data-step="1" data-id="${item.id}" data-field="sent">+</button>
+                       </div>`;
+
+                  const retCtrl = isKitchen
+                    ? `<input class="num-input" type="number" min="0" value="${item.returned}" data-id="${item.id}" data-field="returned" />`
+                    : `<div class="counter-box">
+                         <button class="step-btn" data-step="-1" data-id="${item.id}" data-field="returned">-</button>
+                         <input class="num-input" type="number" min="0" value="${item.returned}" data-id="${item.id}" data-field="returned" />
+                         <button class="step-btn" data-step="1" data-id="${item.id}" data-field="returned">+</button>
+                       </div>`;
+
+                  return `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td><strong>${escapeHtml(item.name)}</strong></td>
+                      <td>${sentCtrl}</td>
+                      <td>${retCtrl}</td>
+                      <td>${statusBadge(item.sent, item.returned)}</td>
+                      <td>
+                        <input type="text" value="${escapeHtml(item.note || "")}" placeholder="నోట్..."
+                          data-id="${item.id}" data-field="note"
+                          style="width:140px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;" />
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(sec);
+      });
+
+      updateStats();
+    }
+
+    function updateStats() {
+      let sent = 0, returned = 0, missing = 0, extra = 0;
+      for (const item of state.items) {
+        const s = Number(item.sent) || 0;
+        const r = Number(item.returned) || 0;
+        sent += s;
+        returned += r;
+        if (r < s) missing += (s - r);
+        if (r > s) extra += (r - s);
+      }
+      document.getElementById("sumSent").textContent = sent;
+      document.getElementById("sumReturned").textContent = returned;
+      document.getElementById("sumMissing").textContent = missing;
+      document.getElementById("sumExtra").textContent = extra;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Events
+    document.getElementById("eventName").addEventListener("input", (e) => {
+      state.eventName = e.target.value;
+      saveState();
+    });
+    document.getElementById("eventDate").addEventListener("change", (e) => {
+      state.eventDate = e.target.value;
+      saveState();
+    });
+
+    document.getElementById("categoryTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === btn));
+      render();
+    });
+
+    document.getElementById("sectionsContainer").addEventListener("input", (e) => {
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      if (!id || !field) return;
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      if (field === "note") {
+        item.note = e.target.value;
+      } else {
+        item[field] = Math.max(0, parseInt(e.target.value || "0", 10) || 0);
+      }
+      saveState();
+      updateStats();
+    });
+
+    document.getElementById("sectionsContainer").addEventListener("change", () => render());
+
+    document.getElementById("sectionsContainer").addEventListener("click", (e) => {
+      const btn = e.target.closest(".step-btn");
+      if (!btn) return;
+      const item = state.items.find((x) => x.id === btn.dataset.id);
+      if (!item) return;
+      const delta = parseInt(btn.dataset.step, 10);
+      const field = btn.dataset.field;
+      item[field] = Math.max(0, (Number(item[field]) || 0) + delta);
+      saveState();
+      render();
+    });
+
+    document.getElementById("markAllReturnedBtn").addEventListener("click", () => {
+      state.items.forEach((i) => { i.returned = i.sent; });
+      saveState();
+      render();
+      showToast("తీసుకెళ్లిన సామానంతా తిరిగి వచ్చినట్టు మార్క్ చేశాం");
+    });
+
+    document.getElementById("addItemBtn").addEventListener("click", () => {
+      const cat = document.getElementById("newCat").value;
+      const name = document.getElementById("newName").value.trim();
+      const sent = Math.max(0, parseInt(document.getElementById("newSent").value || "0", 10) || 0);
+      if (!name) return showToast("ఐటమ్ పేరు రాయండి");
+      state.items.push({
+        id: "custom_" + Date.now(),
+        cat,
+        name,
+        sent,
+        returned: 0,
+        note: ""
+      });
+      document.getElementById("newName").value = "";
+      document.getElementById("newSent").value = "0";
+      saveState();
+      render();
+      showToast("కొత్త ఐటమ్ యాడ్ అయింది");
+    });
+
+    document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
+      const lines = [
+        `*మన్నా చర్చ్ — ఏలూరు | సామాన్ల లెక్క*`,
+        `ఈవెంట్: ${state.eventName || "-"} | తేదీ: ${state.eventDate || "-"}`,
+        ``
+      ];
+
+      for (const cat of ["kitchen", "sound", "led", "other"]) {
+        const rows = state.items.filter((i) => i.cat === cat && (i.sent > 0 || i.returned > 0));
+        if (!rows.length) continue;
+        lines.push(`*${CATEGORIES[cat]}*`);
+        rows.forEach((r, idx) => {
+          const diff = r.returned - r.sent;
+          const flag = diff < 0 ? ` ❌ (మిస్సింగ్: ${Math.abs(diff)})` : diff > 0 ? ` ⚠️ (+${diff})` : ` ✅`;
+          lines.push(`${idx + 1}. ${r.name}: ${r.sent} వెళ్లాయి / ${r.returned} వచ్చాయి${flag}`);
+        });
+        lines.push(``);
+      }
+
+      const text = lines.join("\n").trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("WhatsApp రిపోర్ట్ కాపీ అయింది!");
+      } catch {
+        showToast("కాపీ కాలేదు, బ్రౌజర్ పర్మిషన్ చెక్ చేయండి");
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("అన్ని నంబర్లు జీరోకి రీసెట్ చేయాలా?")) return;
+      state.items.forEach((i) => { i.sent = 0; i.returned = 0; i.note = ""; });
+      saveState();
+      render();
+      showToast("రీసెట్ పూర్తయింది");
+    });
+
+    render();
+  </script>
+</body>
+</html>
